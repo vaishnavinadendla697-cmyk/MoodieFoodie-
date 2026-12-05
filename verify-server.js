@@ -19,7 +19,7 @@ app.use("/otp", require("./otp-router"));
 // Serve the app itself from the same server: open http://localhost:3000 (not the file directly).
 // Same origin = saved logins persist reliably and crypto/password-manager features work on localhost.
 const path = require("path");
-app.get(["/", "/index.html"], (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+app.get(["/", "/index.html"], (req, res) => { res.set("Cache-Control", "no-store"); res.sendFile(path.join(__dirname, "index.html")); });
 
 const AMOUNT = 59;
 const payments = new Map(); // utr -> { utr, amount, order, paidAt, claimedBy }
