@@ -14,6 +14,13 @@ const app = express();
 app.use(express.json());
 app.use((req, res, next) => { res.set("Access-Control-Allow-Origin", "*"); res.set("Access-Control-Allow-Headers", "Content-Type"); if (req.method === "OPTIONS") return res.sendStatus(204); next(); });
 
+// --- OTP verification for registration (see otp-router.js) ---
+app.use("/otp", require("./otp-router"));
+// Serve the app itself from the same server: open http://localhost:3000 (not the file directly).
+// Same origin = saved logins persist reliably and crypto/password-manager features work on localhost.
+const path = require("path");
+app.get(["/", "/index.html"], (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+
 const AMOUNT = 59;
 const payments = new Map(); // utr -> { utr, amount, order, paidAt, claimedBy }
 // TODO: use a real database (with a UNIQUE constraint on utr) in production.
