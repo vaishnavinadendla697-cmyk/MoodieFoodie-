@@ -47,4 +47,9 @@ app.post("/verify", (req, res) => {
   res.json({ verified: true, until: Date.now() + 30 * 864e5 });
 });
 
-app.listen(3000, () => console.log("Verification server on :3000"));
+app.listen(3000, () => {
+  const o = require("./otp-router").status();
+  console.log("Server running ->  http://localhost:3000");
+  console.log("OTP service: ENABLED  (email: " + (o.email ? "SMTP ready" : "console/DEV mode") + ", SMS: " + (o.sms ? "Twilio ready" : "console/DEV mode") + ")");
+  if (o.dev) console.log("Note: in DEV mode, OTP codes are printed here in this window. Add SMTP/Twilio settings to .env to send real ones.");
+});
