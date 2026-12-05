@@ -75,6 +75,11 @@ main.enter>*{animation:rise .5s both}main.enter>*:nth-child(2){animation-delay:.
 a.btn{display:block;text-align:center;text-decoration:none}
 textarea{width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;margin-bottom:10px;resize:vertical}
 .rp{background:var(--chip);border-radius:12px;padding:10px;margin-top:8px}.qr{display:inline-block;background:#fff;padding:10px;border-radius:14px;border:1px solid var(--line)}.qr img,.qr canvas{display:block}
+
+.otp{letter-spacing:.45em;text-align:center;font-size:26px;font-weight:800;padding-left:calc(14px + .45em)}
+.rm{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;margin:0 0 12px;color:var(--mute)}.rm input{width:18px;height:18px;margin:0;accent-color:var(--grape)}
+.snd{font-size:16px;line-height:1;margin-left:8px;padding:2px 4px}.cooking .snd{margin:0}
+.btn:disabled{opacity:.6;cursor:wait}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E5383B"/><stop offset="1" stop-color="#FFB020"/></linearGradient>
@@ -109,7 +114,7 @@ if(dal&&i==0&&FORM[S.style][0].includes("Kh")||dal&&i==0&&/Indian|Hyder|Punjabi|
 return clean(`${S.style} ${(f[i]||f[2]).replace("{m}",m)}`)}
 const DISH={Healthy:"Light Bowl",Breakfast:"Morning Plate",Lunch:"Lunch Special",Snack:"Crispy Bites",Dinner:"Night Curry"};
 const SUG=["Onion","Tomato","Potato","Paneer","Rice","Egg","Chicken","Spinach","Capsicum","Curd"];
-let S={user:null,reg:false,by:"email",tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set([1,3]),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
+let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:"",otp:""},otp:null,rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set([1,3]),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
 /* PAYMENT SETUP: money goes to this UPI ID (linked to the owner's bank account). Never put account numbers, PINs or secrets in this file. */
 const PAY={upiId:"vaishnavin3755@nyes",payee:"VAISHNAVI N",amount:59,trustUtr:false,verifyUrl:"",api:"http://localhost:3000"};
 const payLink=()=>`upi://pay?pa=${encodeURIComponent(PAY.upiId)}&pn=${encodeURIComponent(PAY.payee)}&am=${PAY.amount}.00&cu=INR&tr=${encodeURIComponent(S.pay.order||"")}&tn=${encodeURIComponent("MoodieFoodie Premium "+(S.pay.order||""))}`;
@@ -117,20 +122,46 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const AK="mf2:acc",SK="mf2:sess";
 function accts(){try{return JSON.parse(localStorage.getItem(AK)||"{}")}catch(e){return{}}}
 function putAcct(a){try{const all=accts();all[a.id]=a;localStorage.setItem(AK,JSON.stringify(all))}catch(e){}}
-function sha(t){try{return crypto.subtle.digest("SHA-256",new TextEncoder().encode("mf:"+t)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""))}catch(e){return Promise.resolve(btoa(unescape(encodeURIComponent("mf:"+t))))}}
+const STORE_OK=(()=>{try{localStorage.setItem("mf2:t","1");localStorage.removeItem("mf2:t");return true}catch(e){return false}})();
+function sha256js(s){const P=[];for(let n=2;P.length<64;n++)if(P.every(p=>n%p))P.push(n);const K=P.map(p=>Math.floor((Math.cbrt(p)%1)*4294967296)),H=P.slice(0,8).map(p=>Math.floor((Math.sqrt(p)%1)*4294967296)),b=[...new TextEncoder().encode(s)],l=b.length*8;b.push(128);while(b.length%64!=56)b.push(0);for(let i=0;i<4;i++)b.push(0);for(let i=3;i>=0;i--)b.push((l>>>(i*8))&255);const r=(x,n)=>(x>>>n)|(x<<(32-n));
+for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];for(let i=16;i<64;i++){const a=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),c=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+a+w[i-7]+c)|0}
+let[a,c,d,e,f,g,hh,j]=H;for(let i=0;i<64;i++){const t1=(j+(r(f,6)^r(f,11)^r(f,25))+((f&g)^(~f&hh))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&c)^(a&d)^(c&d)))|0;j=hh;hh=g;g=f;f=(e+t1)|0;e=d;d=c;c=a;a=(t1+t2)|0}
+[a,c,d,e,f,g,hh,j].forEach((v,i)=>H[i]=(H[i]+v)|0)}return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
+function sha(t){const m="mf:"+t;try{return crypto.subtle.digest("SHA-256",new TextEncoder().encode(m)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""))}catch(e){return Promise.resolve(sha256js(m))}}
+const shaOld=t=>{try{return btoa(unescape(encodeURIComponent("mf:"+t)))}catch(e){return""}};/* hash format used by older builds on plain http */
 function loadAcct(k){const a=accts()[k];if(!a)return false;S.user={name:a.name,id:a.disp,key:k};S.until=a.until||0;S.prem=!!a.prem&&(!a.until||a.until>Date.now());S.posts=a.posts||[];S.used=a.used||0;S.fol=new Set(a.fol||[1,3]);S.pend=a.pend||null;return true}
-function save(){if(!S.user)return;const o=accts()[S.user.key]||{};putAcct({...o,id:S.user.key,name:S.user.name,disp:S.user.id,prem:S.prem,used:S.used,fol:[...S.fol],pend:S.pend||null,until:S.until||0,posts:S.posts});try{localStorage.setItem(SK,S.user.key)}catch(e){}}
-try{const k=localStorage.getItem(SK);if(k)loadAcct(k)}catch(e){}
+function save(){if(!S.user)return;const o=accts()[S.user.key]||{};putAcct({...o,id:S.user.key,name:S.user.name,disp:S.user.id,prem:S.prem,used:S.used,fol:[...S.fol],pend:S.pend||null,until:S.until||0,posts:S.posts});}
+const LK="mf2:last";
+function setSess(k,rem){try{localStorage.removeItem(SK);sessionStorage.removeItem(SK);(rem?localStorage:sessionStorage).setItem(SK,k);rem?localStorage.setItem(LK,JSON.stringify({by:S.by,id:S.f.id})):localStorage.removeItem(LK)}catch(e){}}
+function clrSess(){try{localStorage.removeItem(SK);sessionStorage.removeItem(SK)}catch(e){}}
+try{const l=JSON.parse(localStorage.getItem(LK)||"null");if(l&&l.id){S.by=l.by=="phone"?"phone":"email";S.f.id=l.id}}catch(e){}
+try{const k=localStorage.getItem(SK)||sessionStorage.getItem(SK);if(k&&loadAcct(k))S.rem=!!localStorage.getItem(SK)}catch(e){}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const logo=(w=64)=>`<span class="tile" style="width:${w+(w>40?18:8)}px;height:${w+(w>40?18:8)}px"><svg width="${w}" height="${w}" role="img" aria-label="MoodieFoodie logo"><use href="#logo"/></svg></span>`;
 const SQ=`<svg class="sq" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5Q14 0 26 4T50 4T74 4T98 3" stroke="#E85D00" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 const wm=z=>`<span class="wm" style="font-size:${z}px">Moodie<em>Foodie</em>${SQ}</span>`;
 const FL=[["🍅","8%","6%"],["🌶️","82%","10%"],["🥕","6%","48%"],["🧅","88%","52%"],["🍋","14%","86%"],["🥑","78%","88%"]].map(([e,l,t],i)=>`<span class="fl" aria-hidden="true" style="left:${l};top:${t};animation-delay:${-i*.8}s">${e}</span>`).join("");
 const reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const COOK_MS=2600;
+const Snd=(()=>{let c=null,m=null,T=[],nb=null,on=true;try{on=localStorage.getItem("mf2:snd")!="0"}catch(e){}
+const ctx=()=>{if(!c){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{c=new C();m=c.createGain();m.gain.value=.55;m.connect(c.destination)}catch(e){return null}}if(c.state=="suspended")c.resume();return c};
+const tone=(ty,f0,f1,d,v,vib,at)=>{if(!on||!ctx())return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(m);if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=vib[0];lg.gain.value=vib[1];l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d+.05)}o.start(t);o.stop(t+d+.05)};
+const hiss=(d,v,f,q,at)=>{if(!on||!ctx())return;if(!nb){nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=c.currentTime+(at||0),s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;s.loop=true;fl.type="bandpass";fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(m);s.start(t);s.stop(t+d+.05)};
+const S_={boing:()=>tone("sine",440,130,.55,.5,[20,80]),bloop:()=>tone("sine",260,900,.13,.5),pop:()=>tone("sine",900,180,.07,.45),squeak:()=>{tone("square",1100,1900,.09,.12);tone("square",1500,2300,.07,.1,0,.11)},
+chop:()=>{hiss(.06,.7,2200,.8);tone("sine",170,60,.09,.55)},sizzle:()=>hiss(.8,.22,6000,.6),whistle:()=>tone("sine",420,1900,.5,.3,[7,35]),
+quack:()=>{tone("sawtooth",430,290,.16,.22,[40,25]);tone("sawtooth",400,260,.18,.2,[40,25],.2)}};
+const plan=[[0,"chop"],[220,"chop"],[440,"chop"],[660,"chop"],[300,"quack"],[870,"sizzle"],[1150,"pop"],[1330,"pop"],[1520,"squeak"],[1740,"bloop"],[1900,"bloop"],[2060,"bloop"],[2200,"whistle"],[2450,"boing"]];
+const clr=()=>{T.forEach(clearTimeout);T=[]};
+return{get on(){return on},unlock(){if(on)ctx()},
+toggle(){on=!on;try{localStorage.setItem("mf2:snd",on?"1":"0")}catch(e){}if(!on)clr();else tone("sine",300,800,.12,.4);return on},
+cook(){clr();if(!on||!ctx())return;const lap=()=>{plan.forEach(([t,n])=>T.push(setTimeout(S_[n],t)));T.push(setTimeout(lap,COOK_MS))};lap()},
+stop:clr,pop:S_.pop,
+done(){clr();tone("triangle",523,523,.16,.35,0,0);tone("triangle",659,659,.16,.35,0,.14);tone("triangle",784,784,.16,.35,0,.28);tone("triangle",1047,1047,.4,.4,0,.42);T.push(setTimeout(S_.boing,700))}}})();
+function syncSnd(){document.querySelectorAll('[data-a="snd"]').forEach(e=>{e.textContent=(Snd.on?"🔊":"🔇")+(e.dataset.t?(Snd.on?" Sound on":" Sound off"):"");e.setAttribute("aria-pressed",Snd.on)})}
 function burst(){if(reduce())return;const app=$("#app"),cols=["#E85D00","#B6F03C","#6C4CF5","#FF4F8B","#FFC21A"];for(let i=0;i<34;i++){const c=document.createElement("i");c.className="cf";c.style.cssText=`--x:${(Math.random()-.5)*380}px;--y:${140+Math.random()*340}px;--r:${Math.random()*720}deg;background:${cols[i%5]};left:50%;top:28%;animation-delay:${Math.random()*.15}s`;app.appendChild(c);setTimeout(()=>c.remove(),1800)}}
-function finish(){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent="Your recipe is ready!";$("#app").appendChild(t);setTimeout(()=>t.remove(),2600);burst();const r=$("#rec"),m=$("main");if(r&&m)m.scrollTo({top:r.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-8,behavior:reduce()?"auto":"smooth"})}
+function finish(){Snd.done();const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent="Your recipe is ready!";$("#app").appendChild(t);setTimeout(()=>t.remove(),2600);burst();const r=$("#rec"),m=$("main");if(r&&m)m.scrollTo({top:r.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-8,behavior:reduce()?"auto":"smooth"})}
 function splashV(){return`<div class="splash">${FL}${logo(96)}${wm(42)}<p class="mute">Cook to your mood</p></div>`}
-function cookingV(){const i=cap(S.ing[0]||"veggies");return`<div class="cooking" role="status" aria-live="polite"><svg class="pot" viewBox="0 -12 120 132" width="160" height="160" aria-hidden="true"><path class="st" d="M44 30q-7-8 0-15t0-13"/><path class="st s2" d="M60 28q-7-8 0-15t0-13"/><path class="st s3" d="M76 30q-7-8 0-15t0-13"/><g class="lid"><ellipse cx="60" cy="44" rx="36" ry="7" fill="#6C4CF5"/><rect x="54" y="34" width="12" height="9" rx="4" fill="#1D1B3A"/></g><path d="M22 52h76v28a22 22 0 0 1-22 22H44a22 22 0 0 1-22-22z" fill="#FF8A2A" stroke="#1D1B3A" stroke-width="3"/><rect x="12" y="60" width="12" height="8" rx="4" fill="#1D1B3A"/><rect x="96" y="60" width="12" height="8" rx="4" fill="#1D1B3A"/><circle cx="46" cy="74" r="4" fill="#1D1B3A"/><circle cx="74" cy="74" r="4" fill="#1D1B3A"/><path d="M48 84Q60 94 72 84" stroke="#1D1B3A" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h2>Cooking up your recipe</h2><div class="msgs"><span>Chopping ${i}…</span><span>Heating the pan…</span><span>Stirring in ${S.mood.toLowerCase()} mood…</span></div><div class="prog"><i></i></div></div>`}
+function cookingV(){const i=cap(S.ing[0]||"veggies");return`<div class="cooking" role="status" aria-live="polite"><svg class="pot" viewBox="0 -12 120 132" width="160" height="160" aria-hidden="true"><path class="st" d="M44 30q-7-8 0-15t0-13"/><path class="st s2" d="M60 28q-7-8 0-15t0-13"/><path class="st s3" d="M76 30q-7-8 0-15t0-13"/><g class="lid"><ellipse cx="60" cy="44" rx="36" ry="7" fill="#6C4CF5"/><rect x="54" y="34" width="12" height="9" rx="4" fill="#1D1B3A"/></g><path d="M22 52h76v28a22 22 0 0 1-22 22H44a22 22 0 0 1-22-22z" fill="#FF8A2A" stroke="#1D1B3A" stroke-width="3"/><rect x="12" y="60" width="12" height="8" rx="4" fill="#1D1B3A"/><rect x="96" y="60" width="12" height="8" rx="4" fill="#1D1B3A"/><circle cx="46" cy="74" r="4" fill="#1D1B3A"/><circle cx="74" cy="74" r="4" fill="#1D1B3A"/><path d="M48 84Q60 94 72 84" stroke="#1D1B3A" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h2>Cooking up your recipe</h2><div class="msgs"><span>Chopping ${i}…</span><span>Heating the pan…</span><span>Stirring in ${S.mood.toLowerCase()} mood…</span></div><div class="prog"><i></i></div><button class="chip" data-a="snd" data-t="1" aria-pressed="${Snd.on}">${Snd.on?"🔊 Sound on":"🔇 Sound off"}</button></div>`}
 const TE={Healthy:"🥗",Breakfast:"🍳",Lunch:"🍱",Snack:"🥨",Dinner:"🌙"},SE={Hyderabadi:"🍛","North Indian":"🍞","South Indian":"🥞",Punjabi:"🧈",Bengali:"🐟",Gujarati:"🥘",Chinese:"🥢",Thai:"🍜",Italian:"🍝",Mexican:"🌮",Continental:"🥩","Street Style":"🥙"};
 function nutrition(r){const n=r.ing.length,sd=[...r.ing.join("")].reduce((a,c)=>a+c.charCodeAt(0),0),h=r.types.includes("Healthy");return{Calories:[190+n*42+sd%60-(h?40:0),"kcal",600],Protein:[8+n*2+sd%6,"g",40],Carbs:[22+n*5+sd%12-(h?6:0),"g",90],Fat:[6+n+sd%5-(h?2:0),"g",35],Fibre:[3+n+sd%3,"g",15]}}
 function gen(){const ing=S.ing,m=S.mode,[sp,tech]=SPICE[S.style],main=cap(ing.find(x=>/chicken|mutton|fish|prawn|egg|paneer|tofu/i.test(x))||ing[0]),t=S.types;
@@ -164,23 +195,30 @@ if(t.includes("Breakfast"))st.push("Serve warm.");
 if(t.some(x=>x=="Lunch"||x=="Dinner"))st.push("Serve hot as a main dish.");
 return{title,mood:S.mood,ing:[...ing],mode:m,types:[...t],style:S.style,time:{Easy:20,Medium:40,Hard:75}[m],steps:st}}
 let LT=null;
-function head(){return`<header>${logo(30)}${wm(22)}<span class="sp"></span><span class="pill">${S.prem?"Unlimited":Math.max(0,5-S.used)+" of 5 free left"}</span><button class="plan ${S.prem?"pr":""}" data-a="${S.prem?"tab":"paywall"}" data-v="me">${S.prem?"PREMIUM":"FREE"}</button></header><div class="sub"><span>Following <b>${S.fol.size}</b> · Cooking <b>${S.used}</b></span><span>${S.prem?"Premium plan":"Free plan"}</span></div><div class="devbar" role="note">APP UNDER DEVELOPMENT, DO NOT FORGET YOUR PASSWORD!!</div>`}
+function head(){return`<header>${logo(30)}${wm(22)}<span class="sp"></span><span class="pill">${S.prem?"Unlimited":Math.max(0,5-S.used)+" of 5 free left"}</span><button class="plan ${S.prem?"pr":""}" data-a="${S.prem?"tab":"paywall"}" data-v="me">${S.prem?"PREMIUM":"FREE"}</button></header><div class="sub"><span>Following <b>${S.fol.size}</b> · Cooking <b>${S.used}</b></span><span>${S.prem?"Premium plan":"Free plan"}<button class="snd" data-a="snd" aria-label="Sound on or off" aria-pressed="${Snd.on}">${Snd.on?"🔊":"🔇"}</button></span></div><div class="devbar" role="note">APP UNDER DEVELOPMENT, DO NOT FORGET YOUR PASSWORD!!</div>`}
 function render(){
 const a=$("#app");
 if(S.splash){a.innerHTML=splashV();return}
-if(!S.user){a.innerHTML=authV();return}
+if(!S.user){a.innerHTML=S.otp?otpV():authV();if(S.otp&&$("#otp"))$("#otp").focus();return}
 const y=($("main")||{}).scrollTop||0,ent=LT!=S.tab;
 const nav=`<nav>${[["cook","🍳","Cook"],["home","📰","Feed"],["people","👥","People"],["me","😋","Me"]].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${S.tab==k?"on":""}"><b>${i}</b>${l}</button>`).join("")}</nav>`;
 a.innerHTML=`${head()}<main class="${ent?"enter":""}">${{home:homeV,cook:cookV,people:peopleV,me:meV}[S.tab]()}</main>${nav}${S.cook?cookingV():""}${S.modal?modalV():""}`;
 if(!ent&&$("main"))$("main").scrollTop=y;LT=S.tab;drawQR()}
-function authV(){const ph=S.by=="phone";return`<div class="auth">${FL}${logo(84)}<div style="margin:16px 0 6px">${wm(40)}</div><p class="mute">Tell us what is in your kitchen. We will match your mood.</p><p class="devnote" role="note">APP UNDER DEVELOPMENT, DO NOT FORGET YOUR PASSWORD!!</p>
-<div class="tabs"><button class="chip ${!ph?"on":""}" data-a="by" data-v="email">Email</button><button class="chip ${ph?"on":""}" data-a="by" data-v="phone">Phone</button></div>
-<div class="f card">${S.reg?`<input id="nm" placeholder="Your name" autocomplete="name">`:""}
-<input id="id" ${ph?'type="tel" inputmode="numeric" placeholder="10-digit mobile number"':'type="email" placeholder="Email address"'} autocomplete="${ph?"tel":"email"}">
-<input id="pw" type="password" placeholder="Password (min 6 characters)" autocomplete="${S.reg?"new-password":"current-password"}">
+function authV(){const ph=S.by=="phone",v=x=>esc(S.f[x]||"").replace(/`/g,"&#96;");return`<div class="auth">${FL}${logo(84)}<div style="margin:16px 0 6px">${wm(40)}</div><p class="mute">Tell us what is in your kitchen. We will match your mood.</p><p class="devnote" role="note">APP UNDER DEVELOPMENT, DO NOT FORGET YOUR PASSWORD!!</p>
+<div class="tabs"><button type="button" class="chip ${!ph?"on":""}" data-a="by" data-v="email">Email</button><button type="button" class="chip ${ph?"on":""}" data-a="by" data-v="phone">Phone</button></div>
+<form id="authf" class="f card" novalidate>${S.reg?`<input id="nm" name="name" placeholder="Your name" autocomplete="name" value="${v("nm")}">`:""}
+<input id="id" name="username" ${ph?'type="tel" inputmode="numeric" placeholder="10-digit mobile number"':'type="email" placeholder="Email address"'} autocomplete="username" value="${v("id")}">
+<input id="pw" name="password" type="password" placeholder="Password (min 6 characters)" autocomplete="${S.reg?"new-password":"current-password"}" value="${v("pw")}">
+<label class="rm"><input type="checkbox" id="rem" ${S.rem?"checked":""}> Keep me logged in on this device</label>
+${STORE_OK?"":`<div class="err" role="alert">Your browser is blocking site storage (private mode?), so accounts cannot be saved. Turn that off and reload.</div>`}
 <div class="err" role="alert">${S.err}</div>
-<button class="btn" data-a="auth">${S.reg?"Create account":"Log in"}</button></div>
-<p class="mute">${S.reg?"Already cooking with us?":"New here?"} <button data-a="reg" style="color:var(--pink);font-weight:700;text-decoration:underline">${S.reg?"Log in":"Register"}</button></p></div>`}
+<button class="btn" type="submit" ${S.busy?"disabled":""}>${S.busy?(S.reg?"Sending code…":"Please wait…"):S.reg?"Create account":"Log in"}</button></form>
+<p class="mute">${S.reg?"Already cooking with us?":"New here?"} <button type="button" data-a="reg" style="color:var(--pink);font-weight:700;text-decoration:underline">${S.reg?"Log in":"Register"}</button></p></div>`}
+function otpV(){const o=S.otp,ph=o.by=="phone",s=Math.max(0,Math.ceil((o.resendAt-Date.now())/1000)),u='style="color:var(--pink);font-weight:700;text-decoration:underline"';
+return`<div class="auth">${FL}${logo(72)}<h2 style="margin:14px 0 6px">Verify your ${ph?"number":"email"}</h2><p class="mute">We sent a 6-digit code to <b>${o.disp}</b>. It expires in 5 minutes.</p>${o.dev?`<p class="devnote" role="note">DEV MODE: no email/SMS provider is set up, so the code was printed in the server console.</p>`:""}
+<form id="otpf" class="f card" autocomplete="off"><input id="otp" class="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" aria-label="6-digit verification code" value="${esc(S.f.otp||"")}">
+<div class="err" role="alert">${S.err}</div><button class="btn" type="submit" ${S.busy?"disabled":""}>${S.busy?"Verifying…":"Verify and create account"}</button></form>
+<p class="mute"><button type="button" id="rs" data-a="resend" ${u} ${s?"disabled":""}>${s?"Resend in "+s+"s":"Resend code"}</button> · <button type="button" data-a="chg" ${u}>Change ${ph?"number":"email"}</button></p></div>`}
 function homeV(){const ps=PEOPLE.filter(p=>S.fol.has(p.id));
 const hero=`<div class="hero"><div class="row">${logo(44)}<div><h2 style="font-size:24px">Hey ${S.user.name}!</h2><div class="mute">${S.prem?"Premium: unlimited recipes":`${Math.max(0,5-S.used)} of 5 free recipes left`}</div></div></div></div>`;
 const ban=S.prem?"":`<div class="banner"><span style="font-size:24px">👑</span><div class="sp"><b>Go Premium for ₹59</b><div class="mute">Unlimited recipes + nutrition chart</div></div><button class="btn sm" data-a="paywall">Upgrade</button></div>`;
@@ -235,22 +273,51 @@ if(live&&P.st=="confirm")return shell(`${sum}<p>Complete the payment in your UPI
 if(live)return shell(`${sum}<div class="ok" style="padding:0"><div id="qr" class="qr" aria-label="UPI QR code"></div><p class="mute" style="margin:6px 0 10px">Scan with any UPI app, or tap the button below on your phone.</p></div><a class="btn" data-a="payopen" href="${payLink()}" target="_top">Pay ₹${PAY.amount} with UPI app</a><div class="row" style="margin-top:10px"><button class="btn sec sm sp" data-a="copyupi">Copy UPI ID</button><button class="btn sec sm sp" data-a="paid">I have paid</button></div>`);
 return shell(`${sum}<label class="l">Choose your UPI app</label>${apps.map(x=>`<button class="chip ${P.app==x?"on":""}" data-a="papp" data-v="${x}">${x}</button>`).join("")}<label class="l" for="upi">Your UPI ID</label><input id="upi" placeholder="name@okhdfcbank" autocapitalize="off" autocomplete="off"><div class="err" role="alert">${S.err}</div><button class="btn" data-a="pay" ${P.st=="wait"?"disabled":""}>${P.st=="wait"?"Waiting for approval in "+P.app+"…":"Pay ₹"+PAY.amount}</button><p class="mute" style="text-align:center;margin-bottom:0">Demo mode: no real money is charged. Add your UPI ID in the PAY setup to take real payments.</p>`)}
 function upd(f){f();render()}
+function grab(){["nm","id","pw","otp"].forEach(k=>{const e=$("#"+k);if(e&&e.closest("form"))S.f[k]=e.value})}
+function authErr(m,raw){S.err=raw?esc(m):m;S.busy=false;render()}
+async function api(path,body){const r=await fetch(PAY.api+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return{http:r.status,...d}}
+function enter(key){const pw=S.f.pw,id=S.f.id;loadAcct(key);S.tab="cook";S.rec=null;S.ing=[];S.types=[];S.q="";LT=null;S.modal=S.prem?null:"promo";S.busy=false;S.otp=null;S.err="";setSess(key,S.rem);save();
+try{if(S.rem&&pw&&window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id,password:pw,name:S.user.name}))}catch(e){}
+S.f.pw="";S.f.otp="";render()}
+async function doAuth(){if(S.busy)return;grab();S.rem=!!($("#rem")||{}).checked;
+const ph=S.by=="phone",nm=S.reg?esc(S.f.nm.trim()):"";let id=S.f.id.trim();const pw=S.f.pw;
+if(ph)id=id.replace(/[\s\-()]/g,"").replace(/^(\+?91|0)(?=\d{10}$)/,"");
+if(S.reg&&!nm)return authErr("Enter your name.");
+if(!ph&&!/^\S+@\S+\.\S+$/.test(id))return authErr("Enter a valid email address.");
+if(ph&&!/^[6-9]\d{9}$/.test(id))return authErr("Enter a valid 10-digit Indian mobile number.");
+if(pw.length<6)return authErr("Password needs at least 6 characters.");
+if(!STORE_OK)return authErr("Your browser is blocking site storage, so accounts cannot be saved.");
+S.f.id=id;const key=(ph?"p":"e")+id.toLowerCase(),disp=esc(ph?"+91 "+id:id),h=await sha(pw),a=accts()[key];
+if(!S.reg){if(!a)return authErr("No account found. Please register first.");
+if(a.h!==h){if(a.h!==shaOld(pw))return authErr("Wrong password. Please try again.");a.h=h;putAcct(a)}
+return enter(key)}
+if(a)return authErr("This account already exists. Please log in.");
+S.busy=true;S.err="";render();
+try{const d=await api("/otp/send",{by:S.by,id});
+if(!d.ok){return authErr(d.error||"Could not send the verification code.",1)}
+S.otp={key,disp,nm,h,by:S.by,id,resendAt:Date.now()+(d.resendIn||30)*1000,dev:!!d.dev};S.f.otp="";S.busy=false;S.err="";Snd.pop();render()}
+catch(e){authErr("Cannot reach the verification server. Start it with: npm start, then open http://localhost:3000")}}
+async function doResend(){const o=S.otp;if(!o||S.busy||Date.now()<o.resendAt)return;S.busy=true;S.err="";render();
+try{const d=await api("/otp/send",{by:o.by,id:o.id});S.busy=false;if(!d.ok){if(d.resendIn)o.resendAt=Date.now()+d.resendIn*1000;return authErr(d.error||"Could not resend the code.",1)}
+o.resendAt=Date.now()+(d.resendIn||30)*1000;o.dev=!!d.dev;S.f.otp="";S.err="";render();tip("New code sent")}catch(e){authErr("Cannot reach the verification server.")}}
+async function doVerify(){const o=S.otp;if(!o||S.busy)return;grab();const c=(S.f.otp||"").trim();if(!/^\d{6}$/.test(c))return authErr("Enter the 6-digit code.");
+S.busy=true;S.err="";render();
+try{const d=await api("/otp/verify",{by:o.by,id:o.id,code:c});
+if(!d.verified){S.busy=false;S.f.otp="";S.err=esc(d.error||"Incorrect code.");return render()}
+if(accts()[o.key]){return authErr("This account already exists. Please log in.")}
+putAcct({id:o.key,name:o.nm,disp:o.disp,h:o.h,prem:false,used:0,fol:[1,3],verified:true});Snd.done();enter(o.key)}
+catch(e){authErr("Cannot reach the verification server.")}}
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.getAttribute("id");if(f=="authf")doAuth();else if(f=="otpf")doVerify()});
+document.addEventListener("change",e=>{if(e.target.id=="rem")S.rem=e.target.checked});
+setInterval(()=>{const b=$("#rs");if(!b||!S.otp)return;const s=Math.ceil((S.otp.resendAt-Date.now())/1000);b.disabled=s>0;b.textContent=s>0?"Resend in "+s+"s":"Resend code"},500);
 document.addEventListener("click",e=>{
 const el=e.target.closest("[data-a]");if(!el)return;
 if(el.classList.contains("ov")&&e.target!==el)return;
-const a=el.dataset.a,v=el.dataset.v;S.err="";S.fresh=false;
+Snd.unlock();const a=el.dataset.a,v=el.dataset.v;
+if(a=="snd"){Snd.toggle();syncSnd();return}
+grab();S.err="";S.fresh=false;
 const A={
-by:()=>S.by=v,reg:()=>S.reg=!S.reg,
-auth:()=>{const id=$("#id").value.trim(),pw=$("#pw").value,nm=S.reg?esc($("#nm").value.trim()):"";
-if(S.reg&&!nm)return S.err="Enter your name.";
-if(S.by=="email"&&!/^\S+@\S+\.\S+$/.test(id))return S.err="Enter a valid email address.";
-if(S.by=="phone"&&!/^[6-9]\d{9}$/.test(id))return S.err="Enter a valid 10-digit Indian mobile number.";
-if(pw.length<6)return S.err="Password needs at least 6 characters.";
-const key=(S.by=="phone"?"p":"e")+id.toLowerCase(),disp=esc(S.by=="phone"?"+91 "+id:id),reg=S.reg;
-sha(pw).then(h=>{const a=accts()[key];
-if(reg){if(a){S.err="This account already exists. Please log in.";return render()}putAcct({id:key,name:nm,disp,h,prem:false,used:0,fol:[1,3]})}
-else{if(!a){S.err="No account found. Please register first.";return render()}if(a.h!==h){S.err="Wrong password. Please try again.";return render()}}
-loadAcct(key);S.tab="cook";S.rec=null;S.ing=[];S.types=[];S.q="";LT=null;S.modal=S.prem?null:"promo";save();render()})},
+by:()=>{S.by=v;S.f.id=""},reg:()=>{S.reg=!S.reg;S.f.pw=""},resend:()=>{doResend()},chg:()=>{S.otp=null;S.busy=false;S.f.otp=""},
 tab:()=>{S.tab=v;S.rec=S.tab=="cook"?S.rec:S.rec},
 like:()=>S.like.has(+v)?S.like.delete(+v):S.like.add(+v),
 comment:()=>{const t=$("#c"+v).value.trim();if(t)(S.cm[v]=S.cm[v]||[]).push(t)},
@@ -267,7 +334,7 @@ addi:()=>{const c=cap($("#ing").value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.i
 qi:()=>S.ing.push(v),deli:()=>S.ing=S.ing.filter(x=>x!=v),
 gen:()=>{if(!S.ing.length)return S.err="Add at least one ingredient.";
 if(!S.prem&&S.used>=5)return S.modal="limit";
-if(S.cook)return;S.cook=true;setTimeout(()=>{S.cook=false;S.rec=gen();S.used++;S.fresh=true;save();render();finish()},reduce()?300:2600)},
+if(S.cook)return;S.cook=true;Snd.cook();setTimeout(()=>{S.cook=false;Snd.stop();S.rec=gen();S.used++;S.fresh=true;save();render();finish()},reduce()?300:2600)},
 paywall:()=>S.modal="promo",topay:()=>{S.modal="pay";S.pay.st="form";S.pay.order="MF"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();S.pay.t0=Date.now();S.pay.busy=false},
 close:()=>S.modal=null,papp:()=>S.pay.app=v,payopen:()=>{S.pay.st="confirm"},utr:()=>{if(S.pay.busy)return;const u=$("#utr").value.trim();if(!/^\d{12}$/.test(u))return S.err="Enter the 12-digit UTR from your UPI app.";if(!S.pay.order||!S.pay.t0)return S.err="Payment session expired. Please start the payment again.";let us=[];try{us=JSON.parse(localStorage.getItem("mf2:utr")||"[]")}catch(e){}if(us.includes(u))return S.err="This reference number was already used.";
 S.pay.busy=true;S.err="Verifying your payment...";
@@ -277,11 +344,11 @@ else if(r.status=="pending"){us.push(u);try{localStorage.setItem("mf2:utr",JSON.
 else{S.err=r.msg||"We could not verify this payment.";render()}})},
 pay:()=>{const u=$("#upi").value.trim();if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(u))return S.err="Enter a valid UPI ID, like name@okhdfcbank.";
 S.pay.st="wait";setTimeout(()=>{S.prem=true;S.until=Date.now()+30*864e5;S.pay.st="done";save();render();burst()},1800)},
-out:()=>{S.draft="";S.share=false;try{localStorage.removeItem(SK)}catch(e){}S.user=null;S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q=""}};
+out:()=>{S.draft="";S.share=false;clrSess();S.f.pw="";S.f.otp="";S.otp=null;Snd.stop();S.user=null;S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q=""}};
 if(A[a]){const r=A[a]();if(a=="gen"||a=="addi"||a=="qi"||a=="deli"||true)render();
 if(a=="addi")$("#ing")&&$("#ing").focus();
 }});
-document.addEventListener("input",e=>{if(e.target.id=="pt")S.draft=e.target.value;if(e.target.id=="ps"){S.q=e.target.value;const l=$("#plist");if(l)l.innerHTML=plist()}});
+document.addEventListener("input",e=>{if(e.target.id=="otp"){e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);S.f.otp=e.target.value;if(e.target.value.length==6)doVerify()}if(e.target.id=="pt")S.draft=e.target.value;if(e.target.id=="ps"){S.q=e.target.value;const l=$("#plist");if(l)l.innerHTML=plist()}});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="ing"){e.preventDefault();const c=cap(e.target.value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.ing.includes(c))S.ing.push(c);render();$("#ing").focus()}});
 /* Poll the server: activate Premium once the admin approves the pending payment */
 async function checkPay(){if(!PAY.verifyUrl||!S.user||S.prem||!S.pend)return;
