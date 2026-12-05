@@ -211,7 +211,7 @@ function authV(){const ph=S.by=="phone",v=x=>esc(S.f[x]||"").replace(/`/g,"&#96;
 <input id="pw" name="password" type="password" placeholder="Password (min 6 characters)" autocomplete="${S.reg?"new-password":"current-password"}" value="${v("pw")}">
 <label class="rm"><input type="checkbox" id="rem" ${S.rem?"checked":""}> Keep me logged in on this device</label>
 ${STORE_OK?"":`<div class="err" role="alert">Your browser is blocking site storage (private mode?), so accounts cannot be saved. Turn that off and reload.</div>`}
-${S.reg&&S.srv===false?`<div class="err" role="alert">The verification server is not running. Start it (double-click start.bat, or run <b>npm start</b>) and open <b>http://localhost:3000</b>.</div>`:""}
+${S.reg?`<p class="mute" style="margin:0 0 10px;font-size:13px">🔐 OTP verification is ON: after you tap <b>Create account</b>, we send a 6-digit code to your ${ph?"mobile number":"email"}.</p>`:""}${S.reg&&S.srv===false?`<div class="err" role="alert">The verification server is not running. Start it (double-click start.bat, or run <b>npm start</b>) and open <b>http://localhost:3000</b>.</div>`:""}
 <div class="err" role="alert">${S.err}</div>
 <button class="btn" type="submit" ${S.busy?"disabled":""}>${S.busy?(S.reg?"Sending code…":"Please wait…"):S.reg?"Create account":"Log in"}</button></form>
 <p class="mute">${S.reg?"Already cooking with us?":"New here?"} <button type="button" data-a="reg" style="color:var(--pink);font-weight:700;text-decoration:underline">${S.reg?"Log in":"Register"}</button></p></div>`}
