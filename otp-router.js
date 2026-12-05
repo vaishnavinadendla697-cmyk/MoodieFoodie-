@@ -83,6 +83,9 @@ async function deliver(by, id, code) {
 const router = express.Router();
 router.use(express.json({ limit: "2kb" }));
 
+router.status = () => ({ email: !!mailer, sms: smsReady, dev: !(mailer && smsReady) && !PROD });
+router.get("/status", (req, res) => res.json({ ok: true, ...router.status() }));
+
 router.post("/send", async (req, res) => {
   const { by, id: raw } = req.body || {}, id = normalise(by, raw);
   if (!id) return res.status(400).json({ error: by === "phone" ? "Enter a valid 10-digit mobile number." : "Enter a valid email address." });
@@ -120,3 +123,6 @@ router.post("/verify", (req, res) => {
 setInterval(() => { const n = Date.now(); records.forEach((r, k) => { if (n > r.exp + 3600e3) records.delete(k); }); }, 10 * 60 * 1000).unref();
 
 module.exports = router;
+
+// `node otp-router.js` also works: it just starts the full server (which mounts this router).
+if (require.main === module) require("./verify-server");
